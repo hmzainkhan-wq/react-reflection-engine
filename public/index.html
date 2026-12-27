@@ -1,57 +1,319 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · ReAct & Reflection Engine</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay — ReAct & Reflection Engine</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#142139;background:#f4f6fa;font:15px/1.5 system-ui,sans-serif}header,footer,.row,.tools,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header{background:white;border-bottom:1px solid #dfe4ef;padding:17px max(5%,(100vw - 1120px)/2)}.brand{font-size:23px;font-weight:750;letter-spacing:-1px}.logo{background:#5344e4;color:white;padding:7px;border-radius:11px}main,footer{width:min(90%,1120px);margin:auto}main{padding:42px 0 22px}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,42px);letter-spacing:-1.7px;line-height:1.2;margin-bottom:9px}h2{font-size:18px;letter-spacing:-.4px}p,small,footer{color:#58677e}small,footer{font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}section{min-width:0}article{background:white;border:1px solid #dce2ed;border-radius:18px;padding:24px;box-shadow:0 4px 10px #16265204}button,textarea,select,input{font:inherit;color:inherit}button,select,input{cursor:pointer}button,select,.tag,input{background:white;border:1px solid #dce1eb;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:550}button:hover{background:#f2f1ff;border-color:#9891ee}button:disabled{opacity:.65;cursor:wait}textarea,input[type=password]{resize:vertical;border:1px solid #ccd3e1;border-radius:11px;padding:14px;width:100%;margin:16px 0 7px;display:block;cursor:text}textarea:focus,button:focus-visible,select:focus{outline:3px solid #c7c2ff}select{max-width:55%}.tools{justify-content:flex-start;flex-wrap:wrap;gap:7px;margin:12px 0 22px}.tools button{padding:6px 10px;color:#4b4d76}.setting{border-top:1px solid #edf0f5;padding:13px 0;font-weight:550;font-size:14px}input[type=checkbox]{appearance:none;width:41px;height:23px;background:#a2acbb;border:0;border-radius:20px;padding:3px;margin:0}input:checked{background:#5344e4}input:before{content:'';display:block;width:17px;height:17px;background:white;border-radius:100%}input:checked:before{margin-left:18px}#go{background:#5344e4;color:white;display:block;width:100%;margin-top:10px;padding:13px;font-size:15px;border:0}#go:hover{background:#4133cc}.tag{background:#f1efff;color:#5044c6;border:none;padding:5px 10px;font-size:12px}.ok{background:#e6f8f1;color:#127455}.bad{background:#fff1e6;color:#a84512}#result{background:#142139;color:white;border-radius:14px;padding:21px 23px;margin-top:17px;overflow-wrap:anywhere}#result small{color:#bec9ee}#answer{font-size:23px;display:block;margin:6px 0}#events{padding:0;list-style:none;margin-bottom:0}li{display:flex;gap:14px;position:relative;padding-bottom:21px;overflow-wrap:anywhere}li:last-child{padding-bottom:0}li:not(:last-child):before{content:'';position:absolute;top:30px;bottom:0;left:15px;border-left:1px dashed #ced5e4}li span{font:600 13px/30px monospace;text-align:center;border-radius:50%;min-width:31px;height:31px;background:#eeecff;color:#5443d9}li p{font:13px/1.6 ui-monospace,monospace;margin-top:4px;white-space:pre-wrap}#empty{padding:60px 0;text-align:center}.loop{display:block;margin:0 auto 20px}footer{border-top:1px solid #dce2ed;padding:18px 0 30px;flex-wrap:wrap}a{color:#5344e4}details{margin-top:16px;color:#526078;font-size:14px}summary{cursor:pointer;font-weight:600}details p{padding:10px 0} [hidden]{display:none!important}@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding-top:26px}article{padding:18px}header small{display:none}}
-</style></head>
-<body><header><div class="brand"><svg class="logo" width="37" height="37" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-2m0 6v-6h6"/></svg>Relay</div><small>Pure Python &nbsp; / &nbsp; No agent frameworks</small><span class="tag">Project 02</span></header>
-<main><h1>ReAct &amp; Reflection Engine</h1><p>Ask a question, inspect tool calls and see how the agent recovers from errors.</p>
-<div class="grid"><section><article><form id="form"><div class="row"><h2><label for="query">Agent playground</label></h2><select id="mode" aria-label="Planner"><option value="rules">Rule-based demo</option><option value="cloud">Ollama Cloud</option></select></div>
-<div id="credentials" hidden><input id="key" type="password" autocomplete="off" placeholder="Your Ollama API key" aria-label="Ollama API key"><small>Sent through this server to Ollama for this run. The app does not save it. Your account usage limits apply.</small></div>
-<textarea rows="3" id="query" required maxlength="400" placeholder="Enter an arithmetic or weather question">What is 18% of 250?</textarea>
-<div class="tools"><button type="button" data-q="What is 18% of 250?">％ Percentage</button><button type="button" data-q="Weather in Lahore">☼ Lahore weather</button><button type="button" data-q="Calculate (72 + 8) / 4">＋ Arithmetic</button></div>
-<label class="row setting">Reflection<input type="checkbox" id="reflect" checked></label>
-<label class="row setting">Inject first error<select id="fault"><option value="">None</option><option value="zero">Division by zero</option><option value="json">Malformed JSON</option><option value="unknown">Unknown tool</option><option value="arguments">Invalid arguments</option><option value="timeout">API timeout</option></select></label>
-<small id="help">Up to 6 iterations and 2 retries per run.</small>
-<button id="go">▶ &nbsp; Run agent</button></form></article>
-<div id="result" aria-live="polite" hidden><small id="label">FINAL ANSWER</small><strong id="answer"></strong><small id="metrics"></small></div>
-<details><summary>How to test recovery</summary><p>Choose an error to simulate a faulty first step. Run with reflection off, then switch it on and repeat. A real zero divisor remains undefined. The timeout test retries against live weather data.</p><p>Demo mode uses fixed Python rules for arithmetic and city queries. Ollama uses a language model to choose actions and compose answers. Decision labels summarize control flow.</p></details>
-</section><section><article><div class="row"><h2>Execution trace</h2><span class="tag" id="status">Ready</span><button id="save" hidden>Export JSON ↓</button></div>
-<div id="empty"><svg class="loop" width="190" height="145" viewBox="0 0 190 145" fill="none"><circle cx="95" cy="72" r="68" fill="#f6f5ff"/><circle cx="95" cy="72" r="51" stroke="#8278ef" stroke-width="2" stroke-dasharray="5 5"/><g fill="#fff" stroke="#6659e8" stroke-width="2"><rect x="77" y="4" width="36" height="36" rx="11"/><rect x="32" y="80" width="36" height="36" rx="11"/><rect x="122" y="80" width="36" height="36" rx="11"/><path d="M87 18h16m-16 7h11M45 91l8 7-8 7m89-7 5 5 8-10"/></g><path d="m95 53 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#5949e3"/></svg><h2 id="hint">Waiting for a run</h2><p>Decisions, actions and observations appear here.</p></div><ol id="events"></ol></article></section></div></main>
-<footer><span>Relay &nbsp; · &nbsp; Calculator + Weather</span><span>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></span></footer>
+:root{color-scheme:dark;--mint:#6afcab;--line:#29312f;--muted:#9da9a5;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 76% 27%,#0d1a15,transparent 46%),#080b0b;color:#f3f7f5;font:14px/1.5 'Inter','Segoe UI',Arial,sans-serif;min-height:100vh}
+header{border-bottom:1px solid #212825;background:#090d0ce8}
+.wrap{width:min(1160px,91%);margin:auto}
+.row,button,a,.pill,.brand,.between,label,h2{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+header .wrap{height:72px}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:700}
+.brand svg{width:34px;height:34px;color:var(--mint)}
+nav{display:flex;gap:24px;margin-left:40px}
+nav button{border:0;border-radius:0;padding:0 3px;height:72px;color:var(--muted);position:relative}
+nav button.active{color:var(--mint)}
+nav button.active:after{content:'';position:absolute;bottom:0;width:100%;left:0;height:2px;background:var(--mint);box-shadow:0 -3px 12px #4cff9970}
+button,a,select,input,textarea{font:inherit;color:inherit}
+button,a,select,.pill{border:1px solid var(--line);border-radius:9px;background:transparent;text-decoration:none;padding:9px 14px;justify-content:center;font-size:13px;font-weight:500;transition:.2s}
+button,a,select,summary,input[type=checkbox]{cursor:pointer}
+button:hover,a:hover,select:hover{background:#19241f;border-color:#446651;color:var(--mint)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.65;cursor:wait}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+svg{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon{padding:10px}
+h1,h2,p{margin:0}
+.intro{padding:36px 0 26px;align-items:flex-end}
+h1{font-size:clamp(31px,3.4vw,46px);letter-spacing:-.05em;font-weight:600;line-height:1.14;margin-bottom:9px}
+h1 span{color:var(--mint)}
+p,small,footer{color:var(--muted)}
+.intro p{font-size:15px}
+.pill,.micro{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.pill{color:var(--mint);background:#0f2419;border-color:#1d4430;border-radius:20px;padding:8px 12px;white-space:nowrap}
+.dot{height:7px;width:7px;background:currentColor;border-radius:50%;box-shadow:0 0 9px currentColor;animation:pulse 2.4s ease infinite}
+.grid{display:grid;grid-template-columns:1fr 1.06fr;gap:20px}
+.card{border:1px solid var(--line);border-radius:18px;min-width:0;background:linear-gradient(120deg,#131817,#101413);box-shadow:0 10px 28px #0002;overflow:hidden;animation:appear .48s both}
+form{padding:23px 24px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.03em}
+h2 svg{color:var(--mint);width:20px;height:20px}
+select{background:#111615;padding:8px 10px;max-width:52%}
+.composer{margin:18px 0 14px;border:1px solid #333e39;border-radius:12px;background:#0a0e0d;transition:.25s}
+.composer:focus-within{border-color:#4bbc7c;box-shadow:0 0 0 3px #5dfa9c10}
+textarea{display:block;resize:vertical;min-height:80px;width:100%;background:none;border:0;padding:15px 16px;font-size:17px;line-height:1.5}
+textarea:focus-visible{outline:none}
+.composer .between{padding:0 13px 10px}
+.composer small{font:11px var(--mono)}
+.flat{border:none;padding:4px;color:var(--muted)}
+.examples{display:flex;gap:7px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.examples button{font-size:12px;color:#ccd6d2;padding:7px 10px;gap:6px;background:#1b211f}
+.examples button:hover{color:var(--mint);transform:translateY(-2px)}
+.examples svg{width:15px;height:15px;color:var(--mint)}
+.examples button:nth-child(2) svg{color:#86cfff}
+.examples button:last-child svg{color:#ffbb76}
+.setting{font-weight:500;margin-top:15px}
+.setting svg{color:#a6b4ad}
+input[type=checkbox]{appearance:none;width:39px;height:22px;border-radius:20px;background:#454d49;margin:0;padding:3px;transition:.25s}
+input:checked{background:var(--mint)}
+input[type=checkbox]:before{display:block;content:'';width:16px;height:16px;border-radius:100%;background:#0a120f;transition:.25s}
+input:checked:before{transform:translateX(17px)}
+input[type=password]{width:100%;background:#080d0b;border:1px solid var(--line);padding:12px;border-radius:8px;margin-top:10px}
+#go{width:100%;background:var(--mint);color:#06180e;font-size:15px;font-weight:650;border:0;padding:14px;margin-top:20px;position:relative;overflow:hidden}
+#go:hover{background:#92ffc2;box-shadow:0 5px 22px #38fc8526;transform:translateY(-1px)}
+#go:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff5e,transparent 60%);transform:translateX(-100%);animation:sweep 6s infinite}
+#go svg{fill:currentColor;width:15px}
+#core{background:radial-gradient(ellipse at 50% 44%,#0d2b1c,#080f0d 69%);position:relative;display:flex;flex-direction:column;animation-delay:.07s}
+#core:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#72fba809 1px,transparent 1px),linear-gradient(90deg,#72fba809 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(#000,transparent 96%);pointer-events:none}
+#core .head{padding:23px 24px 0;position:relative;z-index:1}
+#phase{color:var(--mint)}
+.stage{position:relative;min-height:255px;flex:1}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+#stats{margin:0 22px 20px;padding:17px 0 2px;border-top:1px solid #ffffff19;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+#stats div{text-align:center;color:var(--muted);font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+#stats div+div{border-left:1px solid #ffffff16}
+#stats b{display:block;color:#eff9f2;font:500 23px var(--mono);letter-spacing:-1px;text-transform:none;margin:0 0 6px}
+#stats em{color:#86958e;font:normal 14px var(--mono)}
+#trace{margin:20px 0 0;animation-delay:.14s}
+.bar{padding:19px 24px;border-bottom:1px solid var(--line);min-height:66px}
+#status{color:#9daba4;font:12px var(--mono)}
+#status.good{color:var(--mint)}
+#status.bad,.bad{color:#ffad79}
+#empty{padding:25px;display:flex;justify-content:center;gap:12px;align-items:center;color:var(--muted)}
+#empty svg{width:22px;height:22px}
+#result{margin:20px 24px 0;padding:15px 18px;border-radius:10px;background:#112d1f;color:var(--mint);overflow-wrap:anywhere;animation:appear .3s}
+#result.bad{color:#ffb281;background:#302118}
+#answer{display:block;font-size:22px;margin-top:4px}
+#events{list-style:none;margin:0;padding:0 24px}
+li{display:grid;grid-template-columns:39px 130px 1fr;gap:12px;padding:13px 0;align-items:baseline;animation:appear .32s both}
+li+li{border-top:1px solid #ffffff0e}
+li p{font:13px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+li span{color:#91a29a;font:12px var(--mono)}
+li b{font-weight:500;color:var(--mint)}
+li[data-kind=Action] b{color:#86cfff}li[data-kind=Reflection] b{color:#d7b5ff}
+footer{padding:22px 0 35px;font-size:12px}
+footer a{display:inline;border:0;padding:0;font-size:inherit;color:#c1d2c8}
+dialog{color:inherit;border:1px solid #36453e;border-radius:18px;background:#111715;width:min(92%,510px);padding:24px;animation:appear .25s}
+dialog::backdrop{background:#030705b8;backdrop-filter:blur(7px)}
+dialog p{margin-top:14px}
+#runs button{width:100%;margin-top:12px;display:block;text-align:left;overflow-wrap:anywhere}
+#runs small{display:block;margin-top:6px}
+[hidden]{display:none!important}
+@keyframes pulse{50%{opacity:.45;box-shadow:0 0 3px currentColor}}
+@keyframes sweep{30%,100%{transform:translateX(100%)}}
+@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+html.paused * ,html.paused *:after{animation:none!important;transition:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stage{min-height:290px}.intro{padding:26px 0 20px}.intro .pill{display:none}nav{margin-left:13px;gap:12px}form{padding:20px}.wrap{width:min(94%,650px)}}
+@media(max-width:580px){header .wrap,nav button{height:60px}.brand{font-size:21px;gap:5px}.brand svg{width:27px}nav button{font-size:0;gap:0}nav svg{width:19px;height:19px}header a{font-size:0;gap:0;padding:10px}.intro p{font-size:13px}.wrap{width:92%}.examples button{padding:6px 8px;font-size:11px}.examples{gap:5px}.card{border-radius:14px}form,.bar{padding:16px}h2{font-size:16px;gap:7px}select{font-size:12px;padding:7px 4px}.stage{min-height:240px}#core .head{padding:18px 16px 0}#stats{margin:0 12px 17px}#stats div{font-size:10px}#events{padding:0 15px}li{grid-template-columns:27px 1fr;gap:4px}li p{grid-column:2}#result{margin:16px 15px 0}#status{display:none}footer{flex-wrap:wrap}#empty{font-size:13px;padding:18px}.grid{gap:14px}#trace{margin-top:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap between"><div class="row"><div class="brand"><svg viewBox="0 0 36 36" style="fill:currentColor;stroke:none"><path d="M2 18 12 3h10L12 18zm12 0L24 3h10L24 18zm0 2h10l9 13H23zM2 20h10L3 33H0v-9z"/></svg>Relay</div>
+<nav><button class="active" id="play" aria-label="Playground" data-i="panels">Playground</button><button id="history" aria-label="Run history" data-i="clock">History</button></nav></div>
+<div class="row"><button class="icon" id="motion" aria-label="Pause animation" data-i="pause"></button><a href="https://github.com/hmzainkhan-wq/react-reflection-engine" target="_blank" rel="noopener" aria-label="GitHub repository" data-i="github">GitHub</a></div></div></header>
+<main class="wrap">
+<div class="intro between"><div><h1>ReAct <span>&amp;</span> Reflection Engine</h1><p>Run a query, inspect tool calls and explore how the agent recovers from errors.</p></div><div class="pill" id="health"><i class="dot"></i>Connecting</div></div>
+<div class="grid">
+<form id="form" class="card">
+<div class="between"><h2 data-i="terminal"><label for="query">Agent input</label></h2><select id="mode" aria-label="Planner"><option value="rules">Rule-based demo</option><option value="cloud">Ollama Cloud</option></select></div>
+<div id="credentials" hidden><input type="password" autocomplete="off" id="key" aria-label="Ollama API key" placeholder="Ollama API key"><small>Sent through this server to Ollama for one run. Your usage limits apply.</small></div>
+<div class="composer"><textarea id="query" required rows="3" maxlength="400" placeholder="Ask about math or weather…">What is 18% of 250?</textarea><div class="between"><button id="clear" class="flat" aria-label="Clear query" data-i="trash" type="button"></button><small id="count"></small></div></div>
+<div class="examples"><button type="button" data-i="percent" data-q="What is 18% of 250?">Percentage</button><button type="button" data-i="cloud" data-q="Weather in Lahore">Weather</button><button type="button" data-i="math" data-q="Calculate (72 + 8) / 4">Arithmetic</button></div>
+<label class="setting between"><span class="row" data-i="repeat">Reflection</span><input type="checkbox" id="reflect" checked></label>
+<label class="setting between"><span class="row" data-i="bug">Inject first error</span><select id="fault"><option value="">None</option><option value="zero">Division by zero</option><option value="json">Malformed JSON</option><option value="unknown">Unknown tool</option><option value="arguments">Invalid arguments</option><option value="timeout">API timeout</option></select></label>
+<button id="go" data-i="play">Run agent</button></form>
+<section class="card" id="core"><div class="between head"><h2 data-i="layers">Agent core</h2><span class="micro row" id="phase"><i class="dot"></i><span id="state">Idle</span></span></div>
+<div class="stage"><canvas id="mesh" aria-hidden="true"></canvas></div>
+<div id="stats"><div><b id="steps">0 <em>/ 6</em></b>Iterations</div><div><b id="errors">0</b>Errors</div><div><b id="time">— <em>ms</em></b>Runtime</div></div></section>
+</div>
+<section class="card" id="trace"><div class="bar between"><h2 data-i="pulse">Execution trace</h2><div class="row"><span id="status">Awaiting input</span><button id="save" hidden data-i="download">JSON</button><button class="flat" id="guide" data-i="info" aria-label="How to use Relay"></button></div></div>
+<div id="empty" data-i="command"><span id="hint">Run the agent to see each step here.</span></div>
+<div id="result" aria-live="polite" hidden><span class="micro" id="label"></span><strong id="answer"></strong></div><ol id="events"></ol></section>
+<footer class="between"><span>Pure Python &nbsp; / &nbsp; 6 iterations max &nbsp; / &nbsp; 2 retries</span><span>Weather by <a href="https://open-meteo.com/">Open-Meteo ↗</a></span></footer>
+</main>
+<dialog id="help"><div class="between"><h2 data-i="info">Test the recovery loop</h2><button class="flat" aria-label="Close" data-i="close"></button></div>
+<p>Choose a first error and disable reflection. Run once, then enable reflection and repeat. The first action is simulated. Each retry uses the Python engine. A real zero divisor stays undefined.</p>
+<p>Demo mode uses fixed rules for math and weather. Ollama uses a language model. After the server responds, the animation replays the recorded events. Runtime measures server execution only.</p>
+<p>Press Ctrl or ⌘ + Enter to run. History stays in this tab until you refresh.</p></dialog>
+<dialog id="log"><div class="between"><h2 data-i="clock">Run history</h2><button class="flat" aria-label="Close" data-i="close"></button></div><p id="note">Your last 10 runs will appear here until you refresh.</p><div id="runs"></div></dialog>
 <script>
 const $=id=>document.getElementById(id)
-fetch('/api/run').then(r=>r.json()).then(r=>{if(r.local)$('mode').add(new Option('Local Ollama','local'))}).catch(()=>{})
+const paths={
+panels:'M3 3h18v18H3zM3 10h18M10 10v11',clock:'M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v6l4 2',
+pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8z',
+github:'M9 22v-4c-4 1-4-2-6-2m12 6v-4c0-1-.4-1.7-1-2 4-.4 7-2 7-7 0-1.4-.5-2.6-1.5-3.6.4-1.2.4-2.3 0-3.4-1.5 0-3 .6-4.2 1.5a13 13 0 0 0-6.6 0C7.5 2.6 6 2 4.5 2c-.4 1.1-.4 2.2 0 3.4A5 5 0 0 0 3 9c0 5 3 6.6 7 7-.6.3-1 1-1 2',
+terminal:'M4 5l7 7-7 7m9 0h8',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+percent:'M5 19 19 5M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+cloud:'M6 19h12a4 4 0 0 0 0-8A7 7 0 0 0 4 12a3.6 3.6 0 0 0 2 7z',math:'M5 2h14v20H5zM8 6h8M9 11h.1M15 11h.1M9 16h.1M15 16h.1',
+repeat:'M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5M4 15a8 8 0 0 0 14 3l3-3m0 5v-5h-5',
+bug:'M6 10a6 6 0 0 1 12 0v5a6 6 0 0 1-12 0zM8 5 6 2m10 3 2-3M2 8l4 2m12 0 4-2M2 14h4m12 0h4M2 20l4-3m12 0 4 3M12 13v8',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+pulse:'M1 12h6l3-9 4 18 3-9h6',download:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.3',
+command:'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',close:'M5 5l14 14M5 19 19 5'}
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)))
+document.querySelectorAll('dialog button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('guide').onclick=()=>$('help').showModal()
+$('history').onclick=()=>$('log').showModal()
+$('play').onclick=()=>$('query').focus()
+const canvas=$('mesh'),ctx=canvas.getContext('2d'),tau=Math.PI*2
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false,visible=true,angle=0,last=0,hover=0,target=0
+const {sin,cos}=Math
+// Sample a closed torus knot with a smooth moving cross-section.
+const points=Array.from({length:360},(_,i)=>{
+ const t=i*tau/360,r=1.55+.66*cos(3*t)
+ return [r*cos(2*t),r*sin(2*t),.86*sin(3*t),cos(2*t),sin(2*t),t]
+})
+function render(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,1.6)
+ if(!w||!h)return
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+ }
+ ctx.setTransform(d,0,0,d,w*d/2,h*d/2)
+ ctx.clearRect(-w/2,-h/2,w,h)
+ const s=Math.min(h/5.1,w/6.9),a=angle,tilt=.63+.19*sin(a*1.8)+hover,st=sin(tilt),ct=cos(tilt),ca=cos(a-.42),sa=sin(a-.42)
+ ctx.globalCompositeOperation='source-over'
+ ctx.strokeStyle='#8effc32b';ctx.lineWidth=1
+ for(const x of [-1,1])for(const y of [-1,1]){
+  const u=x*(w/2-30),v=y*(h/2-30)
+  ctx.beginPath();ctx.moveTo(u-4,v);ctx.lineTo(u+4,v);ctx.moveTo(u,v-4);ctx.lineTo(u,v+4);ctx.stroke()
+ }
+ ctx.setLineDash([2,6]);ctx.beginPath();ctx.ellipse(0,0,s*3.15,s*1.1,-.23,0,tau);ctx.stroke();ctx.setLineDash([])
+ for(let i=0;i<135;i++){
+  const x=sin(i*675.34)*w*.455,y=cos(i*33.77)*h*.43+sin(i+a*5)*6
+  ctx.fillStyle='rgba(113,255,178,'+(.33+.3*sin(2*i+a*9))+')'
+  ctx.fillRect(x,y,i%4?1:2,i%4?1:2)
+ }
+ ctx.globalCompositeOperation='lighter'
+ const ring=[]
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+ for(let j=0;j<44;j++){
+  const b=j*tau/44, row=[]
+  for(let i=0;i<360;i++){
+   const [x,y,z,n,m,t]=points[i],v=b+t*3+a*2,r=.52+.07*cos(t*6+a*4),f=r*cos(v),X=x+f*n,Y=y+f*m,Z=z+r*sin(v)
+   const u=X*ca-Y*sa,k=X*sa+Y*ca,dep=k*st+Z*ct,scale=s*8/(8-dep)
+   const px=u*scale*1.14,py=(k*ct-Z*st)*scale
+   left=Math.min(left,px);right=Math.max(right,px)
+   top=Math.min(top,py);bottom=Math.max(bottom,py)
+   row.push([px,py,dep])
+  }
+  ring.push(row)
+ }
+ const fit=Math.min(1,(h-38)/(bottom-top),(w-50)/(right-left))
+ ctx.scale(fit,fit);ctx.translate(-(left+right)/2,-(top+bottom)/2)
+ const warn=['Error','Stopped'].includes($('state').textContent)
+ for(let j=0;j<ring.length;j++){
+  const row=ring[j]
+  for(let i=0;i<360;i+=6){
+   const [x,y,z]=row[i],lum=Math.max(.06,.26+.13*z),shine=Math.pow(.5+.5*cos(i*tau/120-a*5),8)
+   ctx.strokeStyle=warn?'#ff883a':j%6===0?'#ceffe2':i>225?'#27ffbf':'#3dff79'
+   ctx.globalAlpha=Math.min(1,lum*(.68+shine*.55))
+   ctx.lineWidth=j%6===0?1.04:.66
+   ctx.beginPath();ctx.moveTo(x,y)
+   for(let q=1;q<=6;q++){const pt=row[(i+q)%360];ctx.lineTo(pt[0],pt[1])}
+   ctx.stroke()
+   const next=ring[(j+1)%ring.length][i]
+   ctx.globalAlpha=lum*.48;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(next[0],next[1]);ctx.stroke()
+   ctx.globalAlpha=Math.min(.94,lum+.12+shine*.32);ctx.fillStyle=warn?'#ffbd77':'#8fffd4'
+   ctx.fillRect(x,y,1.25,1.25)
+  }
+ }
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+}
+function draw(t){
+ if(!paused&&visible&&t-last>=33){
+  angle+=Math.min(55,t-last)*(busy?.00115:.00026);last=t
+  hover+=(target-hover)*.09;render()
+ }
+ requestAnimationFrame(draw)
+}
+canvas.onpointermove=e=>target=(e.offsetY/canvas.clientHeight-.5)*.8
+canvas.onpointerleave=()=>target=0
+new ResizeObserver(render).observe(canvas)
+new IntersectionObserver(entries=>visible=entries[0].isIntersecting).observe(canvas)
+function motion(){
+ document.documentElement.classList.toggle('paused',paused)
+ $('motion').innerHTML=icon(paused?'play':'pause')
+ $('motion').title=paused?'Resume animation':'Pause animation'
+ $('motion').setAttribute('aria-label',$('motion').title)
+}
+$('motion').onclick=()=>{paused=!paused;motion()}
+motion();requestAnimationFrame(draw)
+const count=()=>$('count').textContent=$('query').value.length+' / 400'
+$('query').oninput=count;count()
+$('clear').onclick=()=>{$('query').value='';$('query').focus();count()}
+$('query').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('form').requestSubmit()}}
+fetch('/api/run').then(r=>r.json()).then(r=>{
+ if(r.local)$('mode').add(new Option('Local Ollama','local'))
+ $('health').lastChild.textContent='Engine online'
+}).catch(()=>$('health').lastChild.textContent='Offline')
 $('mode').onchange=()=>{const cloud=$('mode').value==='cloud';$('credentials').hidden=!cloud;$('key').required=cloud;if(!cloud)$('key').value=''}
-document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('query').value=b.dataset.q;$('fault').value='';$('fault').onchange()})
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('query').value=b.dataset.q;$('fault').value='';count()})
 $('fault').onchange=()=>{
  const f=$('fault').value
  if(f)$('query').value=f==='timeout'?'Weather in Lahore':'Calculate 12 / 3'
- $('help').textContent=f?'The first step is simulated. The agent then uses your query.':'Up to 6 iterations and 2 retries per run.'
+ count()
+}
+const historyList=[]
+function stats(steps,errors,time){
+ $('steps').firstChild.textContent=steps+' ';$('errors').textContent=errors;$('time').firstChild.textContent=time+' '
+}
+function saveRun(run){
+ historyList.unshift(run);historyList.length=Math.min(historyList.length,10)
+ $('runs').replaceChildren();$('note').textContent='Select a run to review its settings and results.'
+ historyList.forEach(r=>{
+  const btn=document.createElement('button'),sub=document.createElement('small')
+  btn.textContent=r.query;sub.textContent=[r.mode,r.scenario||'No injection',r.reflection?'Reflection on':'Reflection off',r.ok?'Completed':'Stopped'].join(' · ')
+  btn.append(sub);$('runs').append(btn)
+  btn.onclick=()=>{
+   $('log').close();$('query').value=r.query;$('mode').value=r.mode;$('mode').onchange()
+   $('fault').value=r.scenario;$('reflect').checked=r.reflection;count();show(r,false)
+  }
+ })
+}
+async function show(data,replay){
+ $('empty').hidden=true;$('events').replaceChildren()
+ $('status').textContent='Trace replay'
+ let errs=0
+ for(const event of data.trace){
+  const li=document.createElement('li');li.innerHTML='<span></span><b></b><p></p>'
+  li.firstChild.textContent=String(event.step).padStart(2,'0');li.dataset.kind=event.kind
+  if(event.kind==='Error')errs++
+  if(['Error','Stopped'].includes(event.kind))li.querySelector('b').className='bad'
+  li.querySelector('b').textContent=event.kind;li.querySelector('p').textContent=event.detail;$('events').append(li)
+  $('state').textContent=event.kind;stats(event.step,errs,'—')
+  if(replay&&!paused)await new Promise(r=>setTimeout(r,130))
+ }
+ stats(data.steps,data.errors,data.ms)
+ $('status').textContent=data.ok?(data.errors?'Recovered':'Complete'):'Stopped'
+ $('state').textContent=$('status').textContent
+ $('status').className=data.ok?'good':'bad'
+ $('result').hidden=$('save').hidden=false;$('result').className=data.ok?'':'bad'
+ $('label').textContent=data.ok?'Final answer':'Run stopped';$('answer').textContent=data.answer
+ $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='relay-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 }
 $('form').onsubmit=async e=>{
  e.preventDefault()
+ if(busy)return
  const payload={query:$('query').value,mode:$('mode').value,reflection:$('reflect').checked,scenario:$('fault').value}
  const body=JSON.stringify({...payload,key:$('key').value})
  $('key').value=''
- const lock=v=>Array.from($('form').elements).forEach(el=>el.disabled=v)
+ const lock=v=>{busy=v;$('history').disabled=v;Array.from($('form').elements).forEach(el=>el.disabled=v)}
  lock(true);$('go').textContent='Running…';$('events').replaceChildren();$('result').hidden=$('save').hidden=true
- $('empty').hidden=false;$('hint').textContent='Running agent…';$('status').className='tag';$('status').textContent='Running'
+ $('empty').hidden=false;$('hint').textContent='Waiting for the engine…';$('status').className='';$('status').textContent=$('state').textContent='Running'
+ stats(0,0,'—')
+ if(innerWidth<=850)$('core').scrollIntoView({behavior:paused?'instant':'smooth',block:'start'})
  try{
- const res=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body})
- if(!res.ok)throw Error()
- const data=await res.json()
- $('empty').hidden=true
- for(const event of data.trace){
- const li=document.createElement('li');li.innerHTML='<span></span><div><b></b><p></p></div>'
- li.firstChild.textContent=event.step
- li.firstChild.className=['Error','Stopped'].includes(event.kind)?'bad':event.kind==='Answer'?'ok':''
- li.querySelector('b').textContent=event.kind;li.querySelector('p').textContent=event.detail;$('events').append(li)
- }
- $('status').textContent=data.ok?(data.errors?'Recovered':'Complete'):'Stopped';$('status').className='tag '+(data.ok?'ok':'bad')
- $('result').hidden=$('save').hidden=false;$('label').textContent=data.ok?'FINAL ANSWER':'RUN STOPPED';$('answer').textContent=data.answer
- $('metrics').textContent=[data.steps+' iterations',data.errors+' errors',data.ms+' ms',payload.mode].join('  ·  ')
- $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...payload,...data},null,2)],{type:'application/json'}));a.download='relay-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
- }catch{$('hint').textContent='Check the query or connection and retry.';$('status').textContent='Failed'}
- finally{lock(false);$('go').textContent='▶  Run agent'}
+  const res=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body})
+  if(!res.ok)throw Error()
+  const data={...payload,...await res.json()}
+  saveRun(data);await show(data,true)
+ }catch{$('hint').textContent='Check the query or connection and retry.';$('state').textContent=$('status').textContent='Failed'}
+ finally{lock(false);$('go').innerHTML=icon('play')+'Run agent'}
 }
 </script></body></html>
