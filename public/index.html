@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · ReAct & Reflection Engine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142139;background:#f4f6fa;font:15px/1.5 system-ui,sans-serif}header,footer,.row,.tools,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header{background:white;border-bottom:1px solid #dfe4ef;padding:17px max(5%,(100vw - 1120px)/2)}.brand{font-size:23px;font-weight:750;letter-spacing:-1px}.logo{background:#5344e4;color:white;padding:7px;border-radius:11px}main,footer{width:min(90%,1120px);margin:auto}main{padding:42px 0 22px}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,42px);letter-spacing:-1.7px;line-height:1.2;margin-bottom:9px}h2{font-size:18px;letter-spacing:-.4px}p,small,footer{color:#58677e}small,footer{font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}section{min-width:0}article{background:white;border:1px solid #dce2ed;border-radius:18px;padding:24px;box-shadow:0 4px 10px #16265204}button,textarea,select,input{font:inherit;color:inherit}button,select,input{cursor:pointer}button,select,.tag,input{background:white;border:1px solid #dce1eb;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:550}button:hover{background:#f2f1ff;border-color:#9891ee}button:disabled{opacity:.65;cursor:wait}textarea,input[type=password]{resize:vertical;border:1px solid #ccd3e1;border-radius:11px;padding:14px;width:100%;margin:16px 0 7px;display:block;cursor:text}textarea:focus,button:focus-visible,select:focus{outline:3px solid #c7c2ff}select{max-width:55%}.tools{justify-content:flex-start;flex-wrap:wrap;gap:7px;margin:12px 0 22px}.tools button{padding:6px 10px;color:#4b4d76}.setting{border-top:1px solid #edf0f5;padding:13px 0;font-weight:550;font-size:14px}input[type=checkbox]{appearance:none;width:41px;height:23px;background:#a2acbb;border:0;border-radius:20px;padding:3px;margin:0}input:checked{background:#5344e4}input:before{content:'';display:block;width:17px;height:17px;background:white;border-radius:100%}input:checked:before{margin-left:18px}#go{background:#5344e4;color:white;display:block;width:100%;margin-top:10px;padding:13px;font-size:15px;border:0}#go:hover{background:#4133cc}.tag{background:#f1efff;color:#5044c6;border:none;padding:5px 10px;font-size:12px}.ok{background:#e6f8f1;color:#127455}.bad{background:#fff1e6;color:#a84512}#result{background:#142139;color:white;border-radius:14px;padding:21px 23px;margin-top:17px;overflow-wrap:anywhere}#result small{color:#bec9ee}#answer{font-size:23px;display:block;margin:6px 0}#events{padding:0;list-style:none;margin-bottom:0}li{display:flex;gap:14px;position:relative;padding-bottom:21px;overflow-wrap:anywhere}li:last-child{padding-bottom:0}li:not(:last-child):before{content:'';position:absolute;top:30px;bottom:0;left:15px;border-left:1px dashed #ced5e4}li span{font:600 13px/30px monospace;text-align:center;border-radius:50%;min-width:31px;height:31px;background:#eeecff;color:#5443d9}li p{font:13px/1.6 ui-monospace,monospace;margin-top:4px;white-space:pre-wrap}#empty{padding:60px 0;text-align:center}.loop{display:block;margin:0 auto 20px}footer{border-top:1px solid #dce2ed;padding:18px 0 30px;flex-wrap:wrap}a{color:#5344e4}details{margin-top:16px;color:#526078;font-size:14px}summary{cursor:pointer;font-weight:600}details p{padding:10px 0} [hidden]{display:none!important}@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding-top:26px}article{padding:18px}header small{display:none}}
+</style></head>
+<body><header><div class="brand"><svg class="logo" width="37" height="37" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-2m0 6v-6h6"/></svg>Relay</div><small>Pure Python &nbsp; / &nbsp; No agent frameworks</small><span class="tag">Project 02</span></header>
+<main><h1>ReAct &amp; Reflection Engine</h1><p>Ask a question, inspect tool calls and see how the agent recovers from errors.</p>
+<div class="grid"><section><article><form id="form"><div class="row"><h2><label for="query">Agent playground</label></h2><select id="mode" aria-label="Planner"><option value="rules">Rule-based demo</option><option value="cloud">Ollama Cloud</option></select></div>
+<div id="credentials" hidden><input id="key" type="password" autocomplete="off" placeholder="Your Ollama API key" aria-label="Ollama API key"><small>Sent through this server to Ollama for this run. The app does not save it. Your account usage limits apply.</small></div>
+<textarea rows="3" id="query" required maxlength="400" placeholder="Enter an arithmetic or weather question">What is 18% of 250?</textarea>
+<div class="tools"><button type="button" data-q="What is 18% of 250?">％ Percentage</button><button type="button" data-q="Weather in Lahore">☼ Lahore weather</button><button type="button" data-q="Calculate (72 + 8) / 4">＋ Arithmetic</button></div>
+<label class="row setting">Reflection<input type="checkbox" id="reflect" checked></label>
+<label class="row setting">Inject first error<select id="fault"><option value="">None</option><option value="zero">Division by zero</option><option value="json">Malformed JSON</option><option value="unknown">Unknown tool</option><option value="arguments">Invalid arguments</option><option value="timeout">API timeout</option></select></label>
+<small id="help">Up to 6 iterations and 2 retries per run.</small>
+<button id="go">▶ &nbsp; Run agent</button></form></article>
+<div id="result" aria-live="polite" hidden><small id="label">FINAL ANSWER</small><strong id="answer"></strong><small id="metrics"></small></div>
+<details><summary>How to test recovery</summary><p>Choose an error to simulate a faulty first step. Run with reflection off, then switch it on and repeat. A real zero divisor remains undefined. The timeout test retries against live weather data.</p><p>Demo mode uses fixed Python rules for arithmetic and city queries. Ollama uses a language model to choose actions and compose answers. Decision labels summarize control flow.</p></details>
+</section><section><article><div class="row"><h2>Execution trace</h2><span class="tag" id="status">Ready</span><button id="save" hidden>Export JSON ↓</button></div>
+<div id="empty"><svg class="loop" width="190" height="145" viewBox="0 0 190 145" fill="none"><circle cx="95" cy="72" r="68" fill="#f6f5ff"/><circle cx="95" cy="72" r="51" stroke="#8278ef" stroke-width="2" stroke-dasharray="5 5"/><g fill="#fff" stroke="#6659e8" stroke-width="2"><rect x="77" y="4" width="36" height="36" rx="11"/><rect x="32" y="80" width="36" height="36" rx="11"/><rect x="122" y="80" width="36" height="36" rx="11"/><path d="M87 18h16m-16 7h11M45 91l8 7-8 7m89-7 5 5 8-10"/></g><path d="m95 53 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#5949e3"/></svg><h2 id="hint">Waiting for a run</h2><p>Decisions, actions and observations appear here.</p></div><ol id="events"></ol></article></section></div></main>
+<footer><span>Relay &nbsp; · &nbsp; Calculator + Weather</span><span>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></span></footer>
+<script>
+const $=id=>document.getElementById(id)
+fetch('/api/run').then(r=>r.json()).then(r=>{if(r.local)$('mode').add(new Option('Local Ollama','local'))}).catch(()=>{})
+$('mode').onchange=()=>{const cloud=$('mode').value==='cloud';$('credentials').hidden=!cloud;$('key').required=cloud;if(!cloud)$('key').value=''}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('query').value=b.dataset.q;$('fault').value='';$('fault').onchange()})
+$('fault').onchange=()=>{
+ const f=$('fault').value
+ if(f)$('query').value=f==='timeout'?'Weather in Lahore':'Calculate 12 / 3'
+ $('help').textContent=f?'The first step is simulated. The agent then uses your query.':'Up to 6 iterations and 2 retries per run.'
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ const payload={query:$('query').value,mode:$('mode').value,reflection:$('reflect').checked,scenario:$('fault').value}
+ const body=JSON.stringify({...payload,key:$('key').value})
+ $('key').value=''
+ const lock=v=>Array.from($('form').elements).forEach(el=>el.disabled=v)
+ lock(true);$('go').textContent='Running…';$('events').replaceChildren();$('result').hidden=$('save').hidden=true
+ $('empty').hidden=false;$('hint').textContent='Running agent…';$('status').className='tag';$('status').textContent='Running'
+ try{
+ const res=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ $('empty').hidden=true
+ for(const event of data.trace){
+ const li=document.createElement('li');li.innerHTML='<span></span><div><b></b><p></p></div>'
+ li.firstChild.textContent=event.step
+ li.firstChild.className=['Error','Stopped'].includes(event.kind)?'bad':event.kind==='Answer'?'ok':''
+ li.querySelector('b').textContent=event.kind;li.querySelector('p').textContent=event.detail;$('events').append(li)
+ }
+ $('status').textContent=data.ok?(data.errors?'Recovered':'Complete'):'Stopped';$('status').className='tag '+(data.ok?'ok':'bad')
+ $('result').hidden=$('save').hidden=false;$('label').textContent=data.ok?'FINAL ANSWER':'RUN STOPPED';$('answer').textContent=data.answer
+ $('metrics').textContent=[data.steps+' iterations',data.errors+' errors',data.ms+' ms',payload.mode].join('  ·  ')
+ $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...payload,...data},null,2)],{type:'application/json'}));a.download='relay-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+ }catch{$('hint').textContent='Check the query or connection and retry.';$('status').textContent='Failed'}
+ finally{lock(false);$('go').textContent='▶  Run agent'}
+}
+</script></body></html>
